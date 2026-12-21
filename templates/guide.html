@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Procedure Guide (SOP) - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-book-medical text-info me-2"></i>Field Screening Standard Operating Procedure (SOP)</h3>
+        <p class="text-muted small mb-0">Official guidelines and documentation steps for authorised personnel conducting preliminary field drug screening.</p>
+    </div>
+    <div class="badge bg-danger-subtle text-danger border border-danger p-2">
+        <i class="fa-solid fa-shield-halved me-1"></i> Authorised Protocol Only
+    </div>
+</div>
+
+<div class="safety-banner mb-4">
+    <i class="fa-solid fa-scale-balanced"></i>
+    <div>
+        <strong>STATUTORY SOP NOTICE:</strong> This procedure guide outlines administrative and documentation protocols. It does not provide chemical synthesis, extraction formulas, or illegal substance manufacturing instructions. Always follow applicable law and current authorised department manuals.
+    </div>
+</div>
+
+<!-- 8 Visual SOP Steps Grid -->
+<div class="row g-4 mb-4">
+    <!-- Step 1 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">1</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Prepare Field Workspace</h5>
+                    <div class="small text-muted">Initial area setup & PPE compliance</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Ensure a safe, clean environment and prevent sample contamination or personal exposure during preliminary handling.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Pre-inspection checklist & officer log.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Wear nitrile gloves and safety eye protection at all times.</div>
+        </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">2</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Verify Authorised Equipment</h5>
+                    <div class="small text-muted">Kit validity & expiration check</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Verify test kit expiration dates, serial numbers, and tamper-evident seals before usage.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Test kit serial number & lot number record.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Do not use expired, damaged, or unsealed test kit reagents.</div>
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">3</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Register Sample & Unique ID</h5>
+                    <div class="small text-muted">Digital logging & QR generation</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Assign a unique Sample ID (`SMP-XXXX`) and generate tamper-evident QR code before opening packaging.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Sample registration form & physical tag.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Maintain strict chain of custody logged with exact timestamps.</div>
+        </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">4</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Perform Approved Field Screening</h5>
+                    <div class="small text-muted">Execution of standard screening SOP</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Execute screening strictly following approved kit manufacturer manual and departmental SOPs.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Field test entry in FieldGuard companion app.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Handle minimal required sample volume to avoid unnecessary exposure.</div>
+        </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">5</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Record Color / Instrument Observation</h5>
+                    <div class="small text-muted">Objective visual or readout capture</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Record exact visual color response or spectral peak readout without subjective speculation.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> High-resolution photograph of test vial next to scale bar.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Capture photographic evidence within the specified reagent response timeframe.</div>
+        </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">6</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Preserve Documentation & Evidence</h5>
+                    <div class="small text-muted">Digital evidence locker upload</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Attach photos, location coordinates, and officer details directly to the FieldGuard digital locker.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Digital evidence upload log & metadata.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Ensure location GPS coordinates are enabled for accurate spatial mapping.</div>
+        </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">7</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Mark Preliminary Screening Result</h5>
+                    <div class="small text-muted">Category selection & status tagging</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Tag result as *Negative*, *Presumptive Positive*, or *Inconclusive*.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> FieldGuard status badge & completeness checklist.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Never label a result as legally definitive; always mark as "Presumptive".</div>
+        </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="step-circle bg-primary text-white border-0 fw-bold fs-5">8</div>
+                <div>
+                    <h5 class="fw-bold mb-0">Submit for Laboratory Confirmation</h5>
+                    <div class="small text-muted">Formal transfer & custody dispatch</div>
+                </div>
+            </div>
+            <div class="small text-light mb-2"><strong>Purpose:</strong> Secure physical sample in official tamper-evident evidence pouch and transfer to accredited forensic lab.</div>
+            <div class="small text-muted mb-2"><strong>Required Documentation:</strong> Generated Field Test Report & Custody Transfer Receipt.</div>
+            <div class="p-2 bg-dark rounded text-warning small"><i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Safety Reminder:</strong> Require counter-signature from receiving lab custodian upon physical handover.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

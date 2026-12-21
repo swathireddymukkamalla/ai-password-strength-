@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FieldGuard Digital Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-gauge-high text-info me-2"></i>Field Operations Dashboard</h3>
+        <p class="text-muted small mb-0">Real-time overview of field test registrations, sample status, and verification metrics.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('new_test_page') }}" class="btn-fg-primary">
+            <i class="fa-solid fa-plus"></i> New Field Test
+        </a>
+    </div>
+</div>
+
+<!-- Top Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="fg-card metric-card">
+            <div>
+                <div class="metric-label">Total Field Tests</div>
+                <div class="metric-val" id="metric-total-tests">{{ stats.total_tests }}</div>
+            </div>
+            <div class="metric-icon blue">
+                <i class="fa-solid fa-flask"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="fg-card metric-card">
+            <div>
+                <div class="metric-label">Samples Registered</div>
+                <div class="metric-val" id="metric-total-samples">{{ stats.total_samples }}</div>
+            </div>
+            <div class="metric-icon emerald">
+                <i class="fa-solid fa-vials"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="fg-card metric-card">
+            <div>
+                <div class="metric-label">Pending Verification</div>
+                <div class="metric-val text-warning" id="metric-pending-verif">{{ stats.pending_verification }}</div>
+            </div>
+            <div class="metric-icon amber">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="fg-card metric-card">
+            <div>
+                <div class="metric-label">Reports Generated</div>
+                <div class="metric-val" id="metric-reports-count">{{ stats.reports_generated }}</div>
+            </div>
+            <div class="metric-icon purple">
+                <i class="fa-solid fa-file-contract"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Row: Chart & Quick Actions -->
+<div class="row g-3 mb-4">
+    <!-- Test Status Chart.js -->
+    <div class="col-lg-8">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-pie text-primary"></i> Test Status & Results Breakdown</h5>
+                <span class="badge bg-secondary" style="font-weight: 500;">Live Analytics</span>
+            </div>
+            <div style="height: 280px; position: relative;">
+                <canvas id="dashboardStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="col-lg-4">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-bolt text-warning"></i> Quick Actions</h5>
+            </div>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('new_test_page') }}" class="btn-fg-secondary justify-content-start py-3">
+                    <i class="fa-solid fa-plus-circle text-info me-2 fs-5"></i>
+                    <div>
+                        <div class="fw-bold">+ New Field Test</div>
+                        <div class="small text-muted" style="font-size: 0.72rem;">Initiate 5-step wizard SOP</div>
+                    </div>
+                </a>
+                <a href="{{ url_for('samples_page') }}" class="btn-fg-secondary justify-content-start py-3">
+                    <i class="fa-solid fa-barcode text-success me-2 fs-5"></i>
+                    <div>
+                        <div class="fw-bold">+ Register Sample</div>
+                        <div class="small text-muted" style="font-size: 0.72rem;">Track custody & QR payload</div>
+                    </div>
+                </a>
+                <a href="{{ url_for('reports_page') }}" class="btn-fg-secondary justify-content-start py-3">
+                    <i class="fa-solid fa-file-export text-warning me-2 fs-5"></i>
+                    <div>
+                        <div class="fw-bold">+ Generate Report</div>
+                        <div class="small text-muted" style="font-size: 0.72rem;">Formal legal field documentation</div>
+                    </div>
+                </a>
+                <a href="{{ url_for('ai_assistant_page') }}" class="btn-fg-secondary justify-content-start py-3">
+                    <i class="fa-solid fa-robot text-purple me-2 fs-5"></i>
+                    <div>
+                        <div class="fw-bold">+ Open AI Assistant</div>
+                        <div class="small text-muted" style="font-size: 0.72rem;">Audit completeness & SOP advice</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Field Tests Table -->
+<div class="fg-card">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-list text-info"></i> Recent Field Tests</h5>
+        <a href="{{ url_for('new_test_page') }}" class="btn-fg-outline">View All Tests</a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="fg-table">
+            <thead>
+                <tr>
+                    <th>Test ID</th>
+                    <th>Date / Time</th>
+                    <th>Substance Category</th>
+                    <th>Preliminary Result</th>
+                    <th>Status</th>
+                    <th>Officer</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in recent_tests %}
+                <tr>
+                    <td class="fw-bold text-info">{{ test.test_id }}</td>
+                    <td class="small text-muted">{{ test.date_time }}</td>
+                    <td>{{ test.category }}</td>
+                    <td>
+                        {% if test.preliminary_result == 'Presumptive Positive' %}
+                            <span class="badge-fg positive"><i class="fa-solid fa-triangle-exclamation"></i> Presumptive Positive</span>
+                        {% elif test.preliminary_result == 'Negative' %}
+                            <span class="badge-fg negative"><i class="fa-solid fa-circle-check"></i> Negative</span>
+                        {% elif test.preliminary_result == 'Inconclusive' %}
+                            <span class="badge-fg inconclusive"><i class="fa-solid fa-circle-question"></i> Inconclusive</span>
+                        {% else %}
+                            <span class="badge-fg neutral">Not Tested</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-fg pending">{{ test.status }}</span>
+                    </td>
+                    <td class="small">{{ test.officer_id }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('reports_page') }}?test_id={{ test.test_id }}" class="btn btn-sm btn-outline-info me-1" title="View Report">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="showSampleQRCode('SMP-{{ test.test_id }}', '{{ test.test_id }}')" title="Show QR Code">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('/api/dashboard')
+        .then(res => res.json())
+        .then(data => {
+            const ctx = document.getElementById('dashboardStatusChart').getContext('2d');
+            const statusCounts = data.status_counts || {};
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(statusCounts),
+                    datasets: [{
+                        label: 'Field Test Records',
+                        data: Object.values(statusCounts),
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)',
+                            'rgba(168, 85, 247, 0.7)'
+                        ],
+                        borderColor: [
+                            '#0ea5e9',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#c084fc'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', stepSize: 1 }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        });
+});
+</script>
+{% endblock %}

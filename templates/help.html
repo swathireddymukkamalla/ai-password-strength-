@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Safety - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-circle-question text-info me-2"></i>Help & Safety Guidelines</h3>
+        <p class="text-muted small mb-0">Legal boundaries, safety protocols, and operational FAQs for FieldGuard users.</p>
+    </div>
+    <div class="badge bg-warning text-dark">Safety First</div>
+</div>
+
+<!-- Primary Legal Boundary Banner -->
+<div class="fg-card border-warning p-4 mb-4">
+    <h5 class="fw-bold text-warning mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i>Legal & Safety Boundaries</h5>
+    <p class="text-light mb-3">
+        FieldGuard is strictly a <strong>prototype digital decision-support system</strong> designed for field personnel under Ministry of Home Affairs guidelines.
+    </p>
+    <div class="row g-3 text-light small">
+        <div class="col-md-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <strong class="text-danger d-block mb-1">❌ PROHIBITED CLAIMS:</strong>
+                Never declare or record in court documents that a sample is "100% confirmed drug" based solely on field screening.
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <strong class="text-success d-block mb-1">✓ MANDATORY TERMINOLOGY:</strong>
+                Always classify screening observations as <em>"Presumptive Positive – Laboratory Verification Required"</em> or <em>"Inconclusive"</em>.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAQs -->
+<div class="fg-card">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-circle-info text-info"></i> Frequently Asked Questions</h5>
+    </div>
+
+    <div class="accordion accordion-flush" id="faqAccordion">
+        <div class="accordion-item bg-transparent text-light border-secondary">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed bg-dark text-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    How does FieldGuard handle AI responses without an API Key?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small">
+                    If no `GROQ_API_KEY` is detected in the `.env` configuration, FieldGuard automatically activates its safe, deterministic offline AI engine. This ensures 100% feature availability during hackathon demonstrations without network dependencies.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item bg-transparent text-light border-secondary">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed bg-dark text-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    How does the Offline Draft feature work?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small">
+                    FieldGuard automatically saves unsaved field test wizard entries to local browser storage (`localStorage`). If connection is lost or the page refreshes, your draft is restored immediately.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item bg-transparent text-light border-secondary">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed bg-dark text-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    Are real drug formulas or manufacturing instructions included?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small">
+                    <strong>No.</strong> FieldGuard strictly adheres to safety policies and does NOT contain chemical formulas, extraction procedures, or drug manufacturing instructions. All dataset records use generic, synthetic demo categories.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

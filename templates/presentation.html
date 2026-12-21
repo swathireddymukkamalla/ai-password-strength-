@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Why FieldGuard? - Hackathon Presentation{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-award text-warning me-2"></i>Why FieldGuard? (SIH 2026 Presentation)</h3>
+        <p class="text-muted small mb-0">Smart India Hackathon 2026 • Ministry of Home Affairs • MedTech / BioTech Solution</p>
+    </div>
+    <div class="badge bg-warning text-dark font-monospace p-2">Hackathon Pitch Deck</div>
+</div>
+
+<!-- Grid 1: Problem vs Solution -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="fg-card h-100 border-danger-subtle">
+            <div class="card-header-custom border-danger">
+                <h5 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> The Problem</h5>
+            </div>
+            <p class="text-light fs-6">
+                Current field drug testing procedures often suffer from:
+            </p>
+            <ul class="text-muted small vstack gap-2">
+                <li><i class="fa-solid fa-xmark text-danger me-2"></i><strong>Fragmented Records:</strong> Paper-based logs vulnerable to destruction or misplacement.</li>
+                <li><i class="fa-solid fa-xmark text-danger me-2"></i><strong>Chain of Custody Breaks:</strong> Difficulty proving exact custody timestamps and physical condition at interdiction.</li>
+                <li><i class="fa-solid fa-xmark text-danger me-2"></i><strong>Inconsistent Documentation:</strong> Missing kit serial numbers or photographic evidence required in legal trials.</li>
+                <li><i class="fa-solid fa-xmark text-danger me-2"></i><strong>Lack of Real-time Guidance:</strong> Field personnel lack immediate SOP reference or record completeness checks.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="fg-card h-100 border-success-subtle">
+            <div class="card-header-custom border-success">
+                <h5 class="text-success"><i class="fa-solid fa-lightbulb"></i> The FieldGuard Solution</h5>
+            </div>
+            <p class="text-light fs-6">
+                A unified, digital companion application designed specifically for field officers:
+            </p>
+            <ul class="text-light small vstack gap-2">
+                <li><i class="fa-solid fa-check text-success me-2"></i><strong>5-Step Guided Wizard:</strong> Standardized field test logging per official SOP.</li>
+                <li><i class="fa-solid fa-check text-success me-2"></i><strong>QR Code & Custody Timeline:</strong> Instant digital tracking from interception to lab handover.</li>
+                <li><i class="fa-solid fa-check text-success me-2"></i><strong>AI Record Audit Engine:</strong> 9-point automated completeness checker (Groq Llama 3 powered).</li>
+                <li><i class="fa-solid fa-check text-success me-2"></i><strong>Legal Field Reports:</strong> One-click print-ready reporting with mandatory decision-support disclaimers.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Grid 2: Impact -->
+<div class="fg-card mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-rocket text-info"></i> Key Operational Impact</h5>
+    </div>
+    <div class="row g-3 text-center">
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-info">75%</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">Faster Documentation</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-success">100%</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">Chain of Custody</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-warning">0%</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">Missing Field Data</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-purple">9-Point</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">AI Completeness Audit</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-primary">Offline</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">Local Storage Ready</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <div class="fs-4 fw-bold text-danger">Zero</div>
+                <div class="small text-muted" style="font-size: 0.72rem;">Manual Errors</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grid 3: Future Scope -->
+<div class="fg-card">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-compass-drafting text-purple"></i> Future Roadmap & Scalability</h5>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="p-3 bg-dark rounded border border-secondary h-100">
+                <h6 class="fw-bold text-info"><i class="fa-solid fa-network-wired me-2"></i>Government LIMS Integration</h6>
+                <p class="small text-muted mb-0">Direct API integration with National Forensic Science University (NFSU) laboratories and police crime databases.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-dark rounded border border-secondary h-100">
+                <h6 class="fw-bold text-success"><i class="fa-solid fa-microchip me-2"></i>Hardware Spectrometer Pairing</h6>
+                <p class="small text-muted mb-0">Bluetooth sync with portable Raman and FTIR spectrometers for automatic spectral data capture.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-dark rounded border border-secondary h-100">
+                <h6 class="fw-bold text-warning"><i class="fa-solid fa-signature me-2"></i>Digital PKI Signatures</h6>
+                <p class="small text-muted mb-0">Cryptographic officer signatures for tamper-proof evidentiary verification in court.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

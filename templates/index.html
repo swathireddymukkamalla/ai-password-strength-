@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIELDGUARD - Digital Companion for Field Drug Testing</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #090f1f;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12) 0%, transparent 40%);
+            margin: 0;
+            padding: 1.5rem;
+        }
+
+        .landing-card {
+            background: rgba(18, 28, 54, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .govt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0.4rem 1.1rem;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-heading {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-subtitle {
+            font-size: 1.2rem;
+            color: #38bdf8;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-pill {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            height: 100%;
+        }
+
+        .feature-pill i {
+            font-size: 1.5rem;
+            color: #0ea5e9;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-demo-login {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            font-weight: 700;
+            padding: 0.85rem 2.2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            border: none;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+            transition: all 0.25 ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-demo-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(14, 165, 233, 0.45);
+            color: white;
+        }
+
+        .btn-explore {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-weight: 600;
+            padding: 0.85rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.25 ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-explore:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="landing-card text-center">
+        <div class="govt-badge">
+            <i class="fa-solid fa-building-columns text-warning"></i> Ministry of Home Affairs • Smart India Hackathon 2026
+        </div>
+
+        <h1 class="brand-heading">FIELDGUARD</h1>
+        <div class="brand-subtitle">Digital Companion for Field Drug Testing</div>
+        <p class="text-muted mb-4 mx-auto" style="max-width: 620px;">
+            "Smart • Structured • Secure • Field Ready"
+        </p>
+
+        <p class="text-secondary small mb-4">
+            An advanced decision-support & digital record companion built for authorised personnel during field drug testing activities, enabling structured sample logging, chain-of-custody tracking, and AI documentation auditing.
+        </p>
+
+        <div class="row g-3 mb-4 text-start">
+            <div class="col-md-3 col-6">
+                <div class="feature-pill">
+                    <i class="fa-solid fa-list-check"></i>
+                    <div class="fw-bold fs-7">Structured SOP</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Step-by-step guidance</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-pill">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <div class="fw-bold fs-7">Sample Tracking</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Unique ID & QR codes</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-pill">
+                    <i class="fa-solid fa-robot"></i>
+                    <div class="fw-bold fs-7">AI Audit Companion</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Groq Llama 3 powered</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="feature-pill">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <div class="fw-bold fs-7">Evidence Locker</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Secure file timestamps</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('dashboard_page') }}" class="btn-demo-login">
+                <i class="fa-solid fa-right-to-bracket"></i> Demo Login
+            </a>
+            <a href="{{ url_for('presentation_page') }}" class="btn-explore">
+                <i class="fa-solid fa-circle-info"></i> Explore Prototype
+            </a>
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-secondary-subtle" style="font-size: 0.75rem; color: #64748b;">
+            Theme: MedTech / BioTech / HealthTech • Prototype Mode (Synthetic Demo Data Only)
+        </div>
+    </div>
+
+</body>
+</html>

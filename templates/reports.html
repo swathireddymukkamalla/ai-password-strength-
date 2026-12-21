@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Field Reports - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-file-contract text-info me-2"></i>Field Test Report Generator</h3>
+        <p class="text-muted small mb-0">Generate print-ready legal preliminary documentation and chain of custody summary reports.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn-fg-secondary" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Print Report
+        </button>
+    </div>
+</div>
+
+<!-- Select Test for Report (No-Print) -->
+<div class="fg-card p-3 mb-4 no-print">
+    <form method="GET" action="{{ url_for('reports_page') }}" class="row g-2 align-items-center">
+        <div class="col-md-8">
+            <label class="fg-label">Select Field Test to Render Formal Report</label>
+            <select class="fg-select" name="test_id" onchange="this.form.submit()">
+                {% for t in existing_tests %}
+                <option value="{{ t.test_id }}" {% if selected_test and selected_test.test_id == t.test_id %}selected{% endif %}>
+                    {{ t.test_id }} - {{ t.location }} ({{ t.preliminary_result }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn-fg-primary w-100"><i class="fa-solid fa-arrows-rotate"></i> Load Report Data</button>
+        </div>
+    </form>
+</div>
+
+<!-- FORMAL REPORT DISPLAY CARD (Printable) -->
+{% if selected_test %}
+<div class="fg-card p-4 bg-dark border-secondary" id="printable-report">
+    <!-- Formal Header -->
+    <div class="border-bottom border-secondary pb-3 mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold mb-1 text-light">MINISTRY OF HOME AFFAIRS</h4>
+            <div class="text-info fw-semibold" style="letter-spacing: 0.5px;">FIELD DRUG SCREENING PRELIMINARY REPORT</div>
+            <div class="text-muted small">Generated via FieldGuard Companion • Smart India Hackathon 2026</div>
+        </div>
+        <div class="text-end">
+            <div class="badge bg-secondary font-monospace fs-6 mb-1">{{ selected_test.test_id }}</div>
+            <div class="small text-muted">Date Generated: {{ report_date }}</div>
+        </div>
+    </div>
+
+    <!-- Mandatory Legal Banner -->
+    <div class="p-3 bg-secondary-subtle border border-secondary rounded mb-4 text-dark small">
+        <strong>IMPORTANT LEGAL NOTICE:</strong> This document records preliminary field screening observations and chain of custody details. It does NOT constitute certified forensic laboratory confirmation or a legal determination. Physical samples must undergo quantitative laboratory analysis.
+    </div>
+
+    <!-- Section 1: Interception & Officer Particulars -->
+    <h6 class="fw-bold text-info border-bottom border-secondary pb-2 mb-3">1. Interception & Custody Details</h6>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Test ID Reference</span>
+            <strong class="text-light">{{ selected_test.test_id }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Date & Time Logged</span>
+            <strong class="text-light">{{ selected_test.date_time }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Reporting Officer ID</span>
+            <strong class="text-light">{{ selected_test.officer_id }}</strong>
+        </div>
+        <div class="col-md-6">
+            <span class="text-muted small d-block">Interception / Field Location</span>
+            <strong class="text-light">{{ selected_test.location }}</strong>
+        </div>
+        <div class="col-md-6">
+            <span class="text-muted small d-block">Substance Category Tag</span>
+            <strong class="text-light">{{ selected_test.category }}</strong>
+        </div>
+    </div>
+
+    <!-- Section 2: Sample & Packaging Particulars -->
+    <h6 class="fw-bold text-info border-bottom border-secondary pb-2 mb-3">2. Physical Sample Particulars</h6>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Linked Sample ID</span>
+            <strong class="text-warning">{{ linked_sample.sample_id if linked_sample else 'SMP-UNLINKED' }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Packaging Condition</span>
+            <strong class="text-light">{{ linked_sample.packaging_condition if linked_sample else 'Standard Sealed Package' }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Quantity Category</span>
+            <strong class="text-light">{{ linked_sample.quantity_category if linked_sample else 'Small (1-50g)' }}</strong>
+        </div>
+        <div class="col-12">
+            <span class="text-muted small d-block">Sample Description</span>
+            <div class="p-2 bg-dark rounded border border-secondary text-light small">
+                {{ linked_sample.description if linked_sample else 'Physical sample recovered during standard inspection.' }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Screening Equipment & Observation -->
+    <h6 class="fw-bold text-info border-bottom border-secondary pb-2 mb-3">3. Field Screening Results & Equipment</h6>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Screening Device / Kit</span>
+            <strong class="text-light">{{ selected_test.kit_name or 'Multi-Panel Colorimetric Kit A' }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Kit Serial Number</span>
+            <strong class="text-light font-monospace">{{ selected_test.kit_serial or 'K-8812-X' }}</strong>
+        </div>
+        <div class="col-md-4">
+            <span class="text-muted small d-block">Preliminary Result Category</span>
+            <div class="mt-1">
+                {% if selected_test.preliminary_result == 'Presumptive Positive' %}
+                    <span class="badge bg-danger fs-6">Presumptive Positive</span>
+                {% elif selected_test.preliminary_result == 'Negative' %}
+                    <span class="badge bg-success fs-6">Negative</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark fs-6">{{ selected_test.preliminary_result }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-12">
+            <span class="text-muted small d-block">Visual Reagent Observation</span>
+            <div class="p-2 bg-dark rounded border border-secondary text-light small">
+                {{ selected_test.observation }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Attached Evidence List -->
+    <h6 class="fw-bold text-info border-bottom border-secondary pb-2 mb-3">4. Logged Photographic Evidence</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-dark table-bordered table-sm small">
+            <thead>
+                <tr>
+                    <th>Evidence ID</th>
+                    <th>Filename</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evd in attached_evidence %}
+                <tr>
+                    <td class="font-monospace text-info">{{ evd.evidence_id }}</td>
+                    <td>{{ evd.filename }}</td>
+                    <td>{{ evd.description }}</td>
+                    <td>{{ evd.timestamp }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No evidence attached.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Section 5: Signatures Block -->
+    <div class="row pt-4 mt-4 border-top border-secondary">
+        <div class="col-6">
+            <div class="border-top border-light pt-2 text-center text-muted small" style="margin-top: 50px;">
+                Reporting Officer Signature & Stamp<br>({{ selected_test.officer_id }})
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="border-top border-light pt-2 text-center text-muted small" style="margin-top: 50px;">
+                Forensic Lab Receiving Officer Signature<br>(Central Laboratory Dispatch)
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

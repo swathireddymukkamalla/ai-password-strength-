@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant & Audit - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-robot text-info me-2"></i>FieldGuard AI Assistant & Record Audit</h3>
+        <p class="text-muted small mb-0">AI-assisted information support, SOP guidance, and automated 9-point record completeness checking.</p>
+    </div>
+    <div class="badge bg-primary-subtle text-primary border border-primary p-2">
+        <i class="fa-solid fa-brain me-1"></i> Groq Llama 3 / Mock Fallback
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: AI Assistant Chat -->
+    <div class="col-lg-7">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-comments text-info"></i> FieldGuard AI Assistant</h5>
+                <span class="badge bg-success-subtle text-success">Decision Support Active</span>
+            </div>
+
+            <!-- Example Question Pills -->
+            <div class="mb-3">
+                <div class="small text-muted mb-2 font-semibold">Suggested Questions:</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-secondary text-start" onclick="sendQuickQuery('Summarize field test FG-TEST-2026-001.')">
+                        "Summarize field test FG-TEST-2026-001"
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary text-start" onclick="sendQuickQuery('What information is missing from this record?')">
+                        "What information is missing?"
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary text-start" onclick="sendQuickQuery('Explain what an inconclusive preliminary result means.')">
+                        "Explain inconclusive result"
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary text-start" onclick="sendQuickQuery('What documentation should be reviewed before submission?')">
+                        "Pre-submission checklist"
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Box -->
+            <div class="chat-box mb-3" id="ai-chat-box">
+                <div class="chat-msg assistant">
+                    <strong>FieldGuard AI Assistant:</strong><br>
+                    Welcome, Inspector. I am ready to assist with record summaries, completeness checking, and SOP guidance. How can I assist your field operation today?
+                    <br><small class="text-warning d-block mt-2">⚠️ AI output is decision-support only. It is not a laboratory confirmation, legal determination, or substitute for authorised SOPs.</small>
+                </div>
+            </div>
+
+            <!-- Input Box -->
+            <form id="ai-chat-form" class="d-flex gap-2">
+                <input type="text" class="fg-input" id="ai-user-input" placeholder="Type your query regarding field test SOP or records..." required>
+                <button type="submit" class="btn-fg-primary" id="ai-submit-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Record Completeness Checker -->
+    <div class="col-lg-5">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-list-check text-warning"></i> AI Record Completeness Checker</h5>
+            </div>
+
+            <p class="small text-muted mb-3">
+                Select a field test record below to run an automated 9-point criteria check for evidentiary completeness.
+            </p>
+
+            <div class="mb-3">
+                <label class="fg-label">Select Field Test Record</label>
+                <select class="fg-select" id="completeness-test-select">
+                    {% for t in existing_tests %}
+                    <option value="{{ t.test_id }}">{{ t.test_id }} - {{ t.category }} ({{ t.preliminary_result }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="btn-fg-primary w-100 mb-4" id="btn-run-completeness-check">
+                <i class="fa-solid fa-magnifying-glass-chart me-1"></i> CHECK RECORD COMPLETENESS
+            </button>
+
+            <!-- Results Output Area -->
+            <div id="completeness-results-area" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-light">Completeness Score</span>
+                    <span id="completeness-badge" class="badge bg-success fs-6">✓ Complete</span>
+                </div>
+                <div class="progress bg-dark mb-3" style="height: 12px; border: 1px solid var(--border-color);">
+                    <div id="completeness-progress-bar" class="progress-bar bg-info" role="progressbar" style="width: 80%;">80%</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold small text-warning mb-1">Recommended Next Action:</div>
+                    <div id="completeness-action" class="p-2 bg-dark rounded text-light small border border-secondary">
+                        Verification required.
+                    </div>
+                </div>
+
+                <div class="fw-bold small text-muted mb-2">9-Point Evidentiary Checklist:</div>
+                <div id="completeness-checklist-container" class="vstack gap-2" style="max-height: 240px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function sendQuickQuery(query) {
+    document.getElementById('ai-user-input').value = query;
+    document.getElementById('ai-chat-form').dispatchEvent(new Event('submit'));
+}
+
+document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('ai-user-input');
+    const query = input.value.trim();
+    if (!query) return;
+
+    const chatBox = document.getElementById('ai-chat-box');
+
+    // Append User Message
+    const userDiv = document.createElement('div');
+    userDiv.className = 'chat-msg user';
+    userDiv.innerText = query;
+    chatBox.appendChild(userDiv);
+    input.value = '';
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Append Thinking Indicator
+    const thinkDiv = document.createElement('div');
+    thinkDiv.className = 'chat-msg assistant text-muted';
+    thinkDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>FieldGuard AI evaluating response...';
+    chatBox.appendChild(thinkDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    fetch('/api/ai-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query })
+    })
+    .then(res => res.json())
+    .then(data => {
+        thinkDiv.remove();
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'chat-msg assistant';
+        // Format markdown linebreaks
+        let formatted = data.response.replace(/\n/g, '<br>');
+        aiDiv.innerHTML = formatted;
+        chatBox.appendChild(aiDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    })
+    .catch(() => {
+        thinkDiv.remove();
+        const errDiv = document.createElement('div');
+        errDiv.className = 'chat-msg assistant text-danger';
+        errDiv.innerText = 'Unable to reach AI assistant. Please check your network connection.';
+        chatBox.appendChild(errDiv);
+    });
+});
+
+document.getElementById('btn-run-completeness-check').addEventListener('click', () => {
+    const testId = document.getElementById('completeness-test-select').value;
+    if (!testId) return;
+
+    fetch('/api/check-completeness', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ test_id: testId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const resultsArea = document.getElementById('completeness-results-area');
+        resultsArea.style.display = 'block';
+
+        const score = data.completeness_score;
+        const progressBar = document.getElementById('completeness-progress-bar');
+        progressBar.style.width = `${score}%`;
+        progressBar.innerText = `${score}%`;
+
+        if (score >= 90) {
+            progressBar.className = 'progress-bar bg-success';
+        } else if (score >= 70) {
+            progressBar.className = 'progress-bar bg-warning';
+        } else {
+            progressBar.className = 'progress-bar bg-danger';
+        }
+
+        const badge = document.getElementById('completeness-badge');
+        badge.innerText = data.status_badge;
+        badge.className = `badge fs-6 ${score >= 90 ? 'bg-success' : (score >= 70 ? 'bg-warning text-dark' : 'bg-danger')}`;
+
+        document.getElementById('completeness-action').innerText = data.recommended_action;
+
+        const container = document.getElementById('completeness-checklist-container');
+        container.innerHTML = '';
+
+        data.checklist.forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'p-2 rounded bg-dark border border-secondary d-flex justify-content-between align-items-center small';
+            
+            let icon = '<i class="fa-solid fa-check text-success me-2"></i>';
+            if (item.status === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>';
+            if (item.status === 'missing') icon = '<i class="fa-solid fa-xmark text-danger me-2"></i>';
+
+            itemDiv.innerHTML = `
+                <div>${icon}<strong>${item.criterion}</strong></div>
+                <span class="text-muted" style="font-size: 0.75rem;">${item.detail}</span>
+            `;
+            container.appendChild(itemDiv);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence & Timeline - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-folder-open text-info me-2"></i>Evidence Locker & Custody Timeline</h3>
+        <p class="text-muted small mb-0">Digital evidence repository, photographic records, and end-to-end sample journey timeline.</p>
+    </div>
+    <div>
+        <button class="btn-fg-primary" data-bs-toggle="modal" data-bs-target="#uploadEvidenceModal">
+            <i class="fa-solid fa-upload"></i> Upload Demo Evidence
+        </button>
+    </div>
+</div>
+
+<!-- Visual Sample Journey Timeline Cards -->
+<div class="fg-card mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-timeline text-primary"></i> Sample Journey Timeline (Standard Chain of Custody)</h5>
+        <span class="badge bg-info-subtle text-info">End-to-End Traceability</span>
+    </div>
+    
+    <div class="row g-3 text-center my-2">
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-hand-holding-box text-info fs-3 mb-2"></i>
+                <div class="fw-bold small">1. Collection</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Field Interdiction</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-barcode text-success fs-3 mb-2"></i>
+                <div class="fw-bold small">2. Registration</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Sample ID & Tag</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-vial-circle-check text-warning fs-3 mb-2"></i>
+                <div class="fw-bold small">3. Screening</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Reagent SOP Test</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-camera text-purple fs-3 mb-2"></i>
+                <div class="fw-bold small">4. Documentation</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Locker Photo Upload</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-shield-check text-danger fs-3 mb-2"></i>
+                <div class="fw-bold small">5. Verification</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Supervisor Signature</div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="p-3 rounded bg-dark border border-secondary h-100">
+                <i class="fa-solid fa-file-contract text-primary fs-3 mb-2"></i>
+                <div class="fw-bold small">6. Report</div>
+                <div class="text-muted" style="font-size: 0.68rem;">Lab Submission</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evidence Locker Table -->
+<div class="fg-card">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-file-image text-info"></i> Registered Evidence Files</h5>
+        <span class="badge bg-secondary">{{ evidence_records|length }} Files</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="fg-table">
+            <thead>
+                <tr>
+                    <th>Evidence ID</th>
+                    <th>Linked Test ID</th>
+                    <th>Linked Sample ID</th>
+                    <th>Filename</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                    <th>Uploaded By</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evd in evidence_records %}
+                <tr>
+                    <td class="fw-bold text-info">{{ evd.evidence_id }}</td>
+                    <td class="small text-muted">{{ evd.test_id }}</td>
+                    <td class="small text-warning">{{ evd.sample_id or 'N/A' }}</td>
+                    <td>
+                        <i class="fa-solid fa-file-image text-primary me-1"></i>
+                        <span class="font-monospace small">{{ evd.filename }}</span>
+                    </td>
+                    <td class="small">{{ evd.description }}</td>
+                    <td class="small text-muted">{{ evd.timestamp }}</td>
+                    <td class="small">{{ evd.uploaded_by }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('static', filename='uploads/' + evd.filename) }}" target="_blank" class="btn btn-sm btn-outline-info" title="View / Download File">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">No evidence files currently in locker.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upload Evidence Modal -->
+<div class="modal fade" id="uploadEvidenceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title"><i class="fa-solid fa-cloud-arrow-up text-info me-2"></i>Upload Demo Evidence</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('upload_evidence_api') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="fg-label">Evidence ID (Auto)</label>
+                        <input type="text" class="fg-input bg-secondary-subtle" name="evidence_id" value="{{ auto_evd_id }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Select Linked Field Test *</label>
+                        <select class="fg-select" name="test_id" required>
+                            {% for t in existing_tests %}
+                            <option value="{{ t.test_id }}">{{ t.test_id }} ({{ t.location }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Select Evidence File (Image / Doc) *</label>
+                        <input type="file" class="fg-input" name="evidence_file" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Evidence Description *</label>
+                        <input type="text" class="fg-input" name="description" placeholder="e.g. Photo of color reaction after 3 mins" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-fg-primary">Upload File</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

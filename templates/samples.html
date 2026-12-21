@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Management - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-vials text-info me-2"></i>Sample Chain-of-Custody Management</h3>
+        <p class="text-muted small mb-0">Track registered field samples, packaging integrity, custody status, and QR verification codes.</p>
+    </div>
+    <div>
+        <button class="btn-fg-primary" data-bs-toggle="modal" data-bs-target="#registerSampleModal">
+            <i class="fa-solid fa-plus"></i> Register New Sample
+        </button>
+    </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="fg-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('samples_page') }}" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" class="fg-input" name="search" placeholder="Search Sample ID, Test ID..." value="{{ current_search }}">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="fg-select" name="status" onchange="this.form.submit()">
+                <option value="">-- Filter Status: All --</option>
+                <option value="Registered" {% if current_status == 'Registered' %}selected{% endif %}>Registered</option>
+                <option value="Collected" {% if current_status == 'Collected' %}selected{% endif %}>Collected</option>
+                <option value="Field Screening Complete" {% if current_status == 'Field Screening Complete' %}selected{% endif %}>Field Screening Complete</option>
+                <option value="Verification Pending" {% if current_status == 'Verification Pending' %}selected{% endif %}>Verification Pending</option>
+                <option value="Verified" {% if current_status == 'Verified' %}selected{% endif %}>Verified</option>
+                <option value="Archived" {% if current_status == 'Archived' %}selected{% endif %}>Archived</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn-fg-secondary w-100"><i class="fa-solid fa-filter"></i> Apply</button>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('samples_page') }}" class="btn-fg-outline w-100 text-center">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Samples Table -->
+<div class="fg-card">
+    <div class="table-responsive">
+        <table class="fg-table">
+            <thead>
+                <tr>
+                    <th>Sample ID</th>
+                    <th>Linked Test ID</th>
+                    <th>Date / Time</th>
+                    <th>Description</th>
+                    <th>Packaging Condition</th>
+                    <th>Custody Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sample in samples %}
+                <tr>
+                    <td class="fw-bold text-warning">{{ sample.sample_id }}</td>
+                    <td class="text-info">{{ sample.test_id }}</td>
+                    <td class="small text-muted">{{ sample.created_at }}</td>
+                    <td>{{ sample.description }}</td>
+                    <td class="small"><span class="badge bg-secondary-subtle text-secondary border border-secondary">{{ sample.packaging_condition }}</span></td>
+                    <td>
+                        {% if sample.status == 'Verified' %}
+                            <span class="badge-fg positive"><i class="fa-solid fa-check-double"></i> Verified</span>
+                        {% elif sample.status == 'Verification Pending' %}
+                            <span class="badge-fg inconclusive"><i class="fa-solid fa-clock"></i> Verification Pending</span>
+                        {% else %}
+                            <span class="badge-fg pending">{{ sample.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-info me-1" onclick="showSampleQRCode('{{ sample.sample_id }}', '{{ sample.test_id }}')" title="View QR Code">
+                            <i class="fa-solid fa-qrcode"></i> QR
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning" onclick="openUpdateStatusModal('{{ sample.sample_id }}', '{{ sample.status }}')" title="Update Status">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No sample records match your filter criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Register Sample -->
+<div class="modal fade" id="registerSampleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title"><i class="fa-solid fa-vial text-info me-2"></i>Register New Sample</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('create_sample_api') }}" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="fg-label">Sample ID (Auto)</label>
+                        <input type="text" class="fg-input bg-secondary-subtle" name="sample_id" value="{{ auto_sample_id }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Linked Test ID *</label>
+                        <select class="fg-select" name="test_id" required>
+                            {% for t in existing_tests %}
+                            <option value="{{ t.test_id }}">{{ t.test_id }} ({{ t.location }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Sample Physical Description *</label>
+                        <input type="text" class="fg-input" name="description" placeholder="e.g. Crystalline powder in foil bag" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Packaging Condition *</label>
+                        <select class="fg-select" name="packaging_condition" required>
+                            <option value="Intact / Tamper Evident">Intact / Tamper Evident Seal</option>
+                            <option value="Original Packaging Intact">Original Packaging Intact</option>
+                            <option value="Partially Opened">Partially Opened</option>
+                            <option value="Unsealed Container">Unsealed Container</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">Quantity Category *</label>
+                        <select class="fg-select" name="quantity_category" required>
+                            <option value="Micro Trace (<1g)">Micro Trace (&lt;1g)</option>
+                            <option value="Small (1-50g)">Small (1-50g)</option>
+                            <option value="Medium (50-500g)">Medium (50-500g)</option>
+                            <option value="Bulk (>500g)">Bulk (&gt;500g)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-fg-primary">Register Sample</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Update Sample Status -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title">Update Status</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="update-status-form" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" id="target-sample-id-field" name="sample_id">
+                    <div class="mb-3">
+                        <label class="fg-label">Target Sample ID</label>
+                        <div id="display-target-sample-id" class="fw-bold text-warning"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fg-label">New Status</label>
+                        <select class="fg-select" name="status" id="update-status-select" required>
+                            <option value="Registered">Registered</option>
+                            <option value="Collected">Collected</option>
+                            <option value="Field Screening Complete">Field Screening Complete</option>
+                            <option value="Verification Pending">Verification Pending</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn-fg-primary w-100">Save Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openUpdateStatusModal(sampleId, currentStatus) {
+    document.getElementById('target-sample-id-field').value = sampleId;
+    document.getElementById('display-target-sample-id').innerText = sampleId;
+    document.getElementById('update-status-select').value = currentStatus;
+    
+    const form = document.getElementById('update-status-form');
+    form.action = `/api/samples/${sampleId}/status`;
+
+    const modal = new bootstrap.Modal(document.getElementById('updateStatusModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

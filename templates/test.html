@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}New Field Test - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-square-plus text-info me-2"></i>New Field Test Registration</h3>
+        <p class="text-muted small mb-0">Follow the 5-step structured SOP wizard to record preliminary screening observations.</p>
+    </div>
+    <div id="draft-restored-notice" style="display: none;" class="badge bg-warning-subtle text-warning border border-warning p-2">
+        <i class="fa-solid fa-floppy-disk me-1"></i> Restored unsaved draft from local storage
+    </div>
+</div>
+
+<!-- Wizard Stepper Controls -->
+<div class="fg-card p-4">
+    <div class="wizard-steps">
+        <div class="step-item active" id="step-nav-1">
+            <div class="step-circle">1</div>
+            <div class="step-title">Test Info</div>
+        </div>
+        <div class="step-item" id="step-nav-2">
+            <div class="step-circle">2</div>
+            <div class="step-title">Sample Info</div>
+        </div>
+        <div class="step-item" id="step-nav-3">
+            <div class="step-circle">3</div>
+            <div class="step-title">Screening</div>
+        </div>
+        <div class="step-item" id="step-nav-4">
+            <div class="step-circle">4</div>
+            <div class="step-title">Evidence</div>
+        </div>
+        <div class="step-item" id="step-nav-5">
+            <div class="step-circle">5</div>
+            <div class="step-title">Review & Submit</div>
+        </div>
+    </div>
+
+    <!-- Wizard Form -->
+    <form id="new-test-form" action="{{ url_for('create_test_api') }}" method="POST" enctype="multipart/form-data">
+        
+        <!-- STEP 1: Test Info -->
+        <div class="wizard-content" id="step-content-1">
+            <h5 class="fw-bold mb-3 text-info"><i class="fa-solid fa-clipboard-list me-2"></i>Step 1: Test Identification & Location</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fg-label">Test ID (Auto-Generated)</label>
+                    <input type="text" class="fg-input bg-secondary-subtle" name="test_id" id="test_id_input" value="{{ auto_test_id }}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Date & Time</label>
+                    <input type="text" class="fg-input" name="date_time" id="date_time_input" value="{{ current_time }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Interception / Field Location *</label>
+                    <input type="text" class="fg-input" name="location" placeholder="e.g. Highway Checkpoint 4, Cargo Bay B" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Reporting Officer Badge ID *</label>
+                    <input type="text" class="fg-input" name="officer_id" value="IND-MHA-8842" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Substance Category *</label>
+                    <select class="fg-select" name="category" required>
+                        <option value="Unknown Substance">Unknown Substance</option>
+                        <option value="Suspected Controlled Substance">Suspected Controlled Substance</option>
+                        <option value="Pharmaceutical Sample">Pharmaceutical Sample</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Field Notes / Interception Context</label>
+                    <input type="text" class="fg-input" name="notes" placeholder="Brief situational remarks">
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: Sample Info -->
+        <div class="wizard-content" id="step-content-2" style="display: none;">
+            <h5 class="fw-bold mb-3 text-info"><i class="fa-solid fa-vial me-2"></i>Step 2: Physical Sample Particulars</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fg-label">Sample ID (Auto-Generated)</label>
+                    <input type="text" class="fg-input bg-secondary-subtle" name="sample_id" value="{{ auto_sample_id }}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Packaging Condition *</label>
+                    <select class="fg-select" name="packaging_condition" required>
+                        <option value="Intact / Tamper Evident">Intact / Tamper Evident Seal</option>
+                        <option value="Original Packaging Intact">Original Packaging Intact</option>
+                        <option value="Partially Opened / Damaged">Partially Opened / Damaged</option>
+                        <option value="Unsealed / Loose Container">Unsealed / Loose Container</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Quantity Category *</label>
+                    <select class="fg-select" name="quantity_category" required>
+                        <option value="Micro Trace (<1g)">Micro Trace (&lt;1g)</option>
+                        <option value="Small (1-50g)">Small (1-50g)</option>
+                        <option value="Medium (50-500g)">Medium (50-500g)</option>
+                        <option value="Bulk (>500g)">Bulk (&gt;500g)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Physical Description *</label>
+                    <input type="text" class="fg-input" name="sample_description" placeholder="e.g. White crystalline powder, brown tablets" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: Screening Info -->
+        <div class="wizard-content" id="step-content-3" style="display: none;">
+            <h5 class="fw-bold mb-3 text-info"><i class="fa-solid fa-flask-vial me-2"></i>Step 3: Authorised Field Screening Observation</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fg-label">Test Kit / Device Name *</label>
+                    <select class="fg-select" name="kit_name">
+                        <option value="Multi-Panel Colorimetric Kit A">Multi-Panel Colorimetric Kit A</option>
+                        <option value="Immunoassay Test Strip B">Immunoassay Test Strip B</option>
+                        <option value="Reagent Assay Kit 3">Reagent Assay Kit 3</option>
+                        <option value="Portable Raman Spectrometer">Portable Raman Spectrometer</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Kit Serial Number</label>
+                    <input type="text" class="fg-input" name="kit_serial" value="K-8899-X" placeholder="e.g. K-8812-X">
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Kit Expiry Status</label>
+                    <input type="date" class="fg-input" name="kit_expiry" value="2027-12-31">
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Preliminary Result Category *</label>
+                    <select class="fg-select" name="preliminary_result" id="preliminary_result_select" required>
+                        <option value="Presumptive Positive">Presumptive Positive</option>
+                        <option value="Negative">Negative</option>
+                        <option value="Inconclusive">Inconclusive</option>
+                        <option value="Not Tested">Not Tested</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="fg-label">Field Observation Remarks *</label>
+                    <textarea class="fg-textarea" name="observation" rows="3" placeholder="Describe color change reaction or instrument output readout exactly as observed per SOP..." required>Rapid color change observed in reaction vial upon adding Field Reagent 1.</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: Evidence Upload -->
+        <div class="wizard-content" id="step-content-4" style="display: none;">
+            <h5 class="fw-bold mb-3 text-info"><i class="fa-solid fa-camera me-2"></i>Step 4: Photographic & Documentary Evidence</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fg-label">Upload Evidence File (Photo/PDF)</label>
+                    <input type="file" class="fg-input" name="evidence_file" id="evidence_file_input">
+                    <div class="small text-muted mt-1">Upload photograph of field screening result or sample package.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="fg-label">Evidence Description</label>
+                    <input type="text" class="fg-input" name="evidence_description" placeholder="e.g. Photograph of reaction color after 3 minutes">
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 5: Review & Submit -->
+        <div class="wizard-content" id="step-content-5" style="display: none;">
+            <h5 class="fw-bold mb-3 text-info"><i class="fa-solid fa-list-check me-2"></i>Step 5: Review & Final Verification</h5>
+            
+            <div class="p-3 bg-dark rounded border border-secondary mb-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Test ID</span>
+                        <strong class="text-info" id="rev-test-id">FG-TEST-2026-011</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Location</span>
+                        <strong id="rev-location">Location</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Category</span>
+                        <strong id="rev-category">Category</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Sample ID</span>
+                        <strong class="text-warning" id="rev-sample-id">SMP-2026-011</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Preliminary Result</span>
+                        <strong id="rev-result" class="text-danger">Presumptive Positive</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted small d-block">Kit Name</span>
+                        <strong id="rev-kit">Multi-Panel Colorimetric Kit A</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning small">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> Submitting this record logs it into the official SQLite database and prepares the preliminary report. Verification by certified laboratory personnel is required for formal legal proceedings.
+            </div>
+        </div>
+
+        <!-- Step Navigation Buttons -->
+        <div class="d-flex justify-content-between mt-4 pt-3 border-top border-secondary">
+            <button type="button" class="btn-fg-secondary" id="btn-prev" style="display: none;">
+                <i class="fa-solid fa-arrow-left"></i> Previous Step
+            </button>
+            <div></div>
+            <button type="button" class="btn-fg-primary" id="btn-next">
+                Next Step <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="submit" class="btn-fg-primary" id="btn-submit" style="display: none;">
+                <i class="fa-solid fa-check"></i> Save & Submit Record
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+
+function updateWizardStep(step) {
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`step-content-${i}`).style.display = (i === step) ? 'block' : 'none';
+        const navItem = document.getElementById(`step-nav-${i}`);
+        if (i < step) {
+            navItem.className = 'step-item completed';
+        } else if (i === step) {
+            navItem.className = 'step-item active';
+        } else {
+            navItem.className = 'step-item';
+        }
+    }
+
+    document.getElementById('btn-prev').style.display = (step > 1) ? 'inline-flex' : 'none';
+    document.getElementById('btn-next').style.display = (step < 5) ? 'inline-flex' : 'none';
+    document.getElementById('btn-submit').style.display = (step === 5) ? 'inline-flex' : 'none';
+
+    if (step === 5) {
+        // Populate review step
+        const form = document.getElementById('new-test-form');
+        document.getElementById('rev-test-id').innerText = form.elements['test_id'].value;
+        document.getElementById('rev-location').innerText = form.elements['location'].value || 'Not specified';
+        document.getElementById('rev-category').innerText = form.elements['category'].value;
+        document.getElementById('rev-sample-id').innerText = form.elements['sample_id'].value;
+        document.getElementById('rev-result').innerText = form.elements['preliminary_result'].value;
+        document.getElementById('rev-kit').innerText = form.elements['kit_name'].value;
+    }
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+    if (currentStep < 5) {
+        currentStep++;
+        updateWizardStep(currentStep);
+    }
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+    if (currentStep > 1) {
+        currentStep--;
+        updateWizardStep(currentStep);
+    }
+});
+
+document.getElementById('new-test-form').addEventListener('submit', (e) => {
+    clearTestDraft();
+});
+</script>
+{% endblock %}

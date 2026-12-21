@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - FieldGuard Companion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-chart-pie text-info me-2"></i>Field Testing Statistical Analytics</h3>
+        <p class="text-muted small mb-0">Aggregated insights across field test categories, verification turnaround, and completeness trends.</p>
+    </div>
+    <div class="badge bg-secondary">Synthetic Demo Metrics</div>
+</div>
+
+<!-- Row 1: Status & Category Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-column text-primary"></i> 1. Tests by Status</h5>
+            </div>
+            <div style="height: 260px; position: relative;">
+                <canvas id="analyticsStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-doughnut text-success"></i> 2. Tests by Category</h5>
+            </div>
+            <div style="height: 260px; position: relative;">
+                <canvas id="analyticsCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Monthly Volume & Completeness -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-line text-info"></i> 3. Monthly Field Screening Volume Trends</h5>
+            </div>
+            <div style="height: 260px; position: relative;">
+                <canvas id="analyticsVolumeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="fg-card h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-gauge-high text-warning"></i> 4. Documentation Quality</h5>
+            </div>
+            <div class="text-center py-4">
+                <div class="display-3 fw-bold text-info mb-2" id="avg-completeness-val">86%</div>
+                <div class="text-muted small mb-3">Average Evidentiary Completeness Score</div>
+                <div class="p-2 bg-dark rounded border border-secondary text-warning small mx-3">
+                    <i class="fa-solid fa-circle-check text-success me-1"></i> 92% of logged records meet minimum legal audit requirements.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    fetch('/api/analytics')
+        .then(res => res.json())
+        .then(data => {
+            // Chart 1: Status
+            new Chart(document.getElementById('analyticsStatusChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data.status_counts),
+                    datasets: [{
+                        label: 'Tests',
+                        data: Object.values(data.status_counts),
+                        backgroundColor: '#0ea5e9',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }
+                }
+            });
+
+            // Chart 2: Category
+            new Chart(document.getElementById('analyticsCategoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data.category_counts),
+                    datasets: [{
+                        data: Object.values(data.category_counts),
+                        backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b', '#c084fc']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
+                }
+            });
+
+            // Chart 3: Volume Trend
+            new Chart(document.getElementById('analyticsVolumeChart'), {
+                type: 'line',
+                data: {
+                    labels: ['May 2026', 'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026'],
+                    datasets: [{
+                        label: 'Logged Field Tests',
+                        data: [12, 19, 15, 24, data.total_tests || 10],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }
+                }
+            });
+        });
+});
+</script>
+{% endblock %}
